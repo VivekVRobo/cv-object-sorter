@@ -94,7 +94,7 @@ def evaluate_dataset(
     *,
     min_area: float = 900.0,
 ) -> tuple[dict, list[LabeledPrediction]]:
-    """Evaluate \`\`dataset_dir/<label>/*.{png,jpg,...}\`\` without training.
+    """Evaluate dataset_dir/<label>/*.{png,jpg,...} without training.
 
     The directory names are the ground-truth labels. This function is suitable
     for a real, user-captured test set later, but the repository does not ship or
@@ -117,7 +117,7 @@ def evaluate_dataset(
             predicted, detection_count, primary_area = predict_label(frame, color_ranges, min_area)
             rows.append(
                 LabeledPrediction(
-                    source=str(image_path),
+                    source=str(image_path.relative_to(dataset_dir)),
                     expected=expected,
                     predicted=predicted,
                     detection_count=detection_count,
