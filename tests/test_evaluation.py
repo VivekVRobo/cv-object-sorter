@@ -1,8 +1,12 @@
 from pathlib import Path
 
+import cv2
+import numpy as np
+
 from cv_sorter.evaluation import (
     LabeledPrediction,
     dataset_manifest_sha256,
+    evaluate_dataset,
     evaluate_predictions,
     sha256_file,
 )
@@ -52,3 +56,21 @@ def test_dataset_manifest_changes_when_image_identity_changes(tmp_path: Path):
     ]
 
     assert original != dataset_manifest_sha256(changed_rows)
+
+
+def test_dataset_manifest_is_stable_when_dataset_root_moves(tmp_path: Path):
+    image = np.zeros((8, 8, 3), dtype=np.uint8)
+    first_root = tmp_path / "first-root"
+    second_root = tmp_path / "second-root"
+
+    for root in (first_root, second_root):
+        label_dir = root / "red"
+        label_dir.mkdir(parents=True)
+        assert cv2.imwrite(str(label_dir / "sample.png"), image)
+
+    first_report, first_rows = evaluate_dataset(first_root, {})
+    second_report, second_rows = evaluate_dataset(second_root, {})
+
+    assert first_rows[0].source == "red/sample.png"
+    assert second_rows[0].source == "red/sample.png"
+    assert first_report["dataset_manifest_sha256"] == second_report["dataset_manifest_sha256"]
