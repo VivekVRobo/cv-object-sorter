@@ -59,3 +59,18 @@ def test_configuration_validation():
         PassageTrigger(stable_frames_required=0)
     with pytest.raises(ValueError):
         PassageTrigger(reset_frames_required=0)
+
+
+@pytest.mark.parametrize("field", ["stable_frames_required", "reset_frames_required"])
+@pytest.mark.parametrize("value", [-1, True, False, 1.0, 1.5, float("nan"), float("inf"), "3", None])
+def test_frame_counts_reject_invalid_values(field, value):
+    with pytest.raises(ValueError, match=field):
+        PassageTrigger(**{field: value})
+
+
+def test_one_frame_configuration_fires_and_rearms():
+    trigger = PassageTrigger(stable_frames_required=1, reset_frames_required=1)
+    assert trigger.update("red", 100, 90, 110).fire
+    assert not trigger.update("red", 100, 90, 110).fire
+    assert trigger.update(None, None, 90, 110).reason == "rearmed"
+    assert trigger.update("green", 100, 90, 110).fire

@@ -32,10 +32,10 @@ class PassageTrigger:
     _latched: bool = False
 
     def __post_init__(self) -> None:
-        if self.stable_frames_required < 1:
-            raise ValueError("stable_frames_required must be >= 1")
-        if self.reset_frames_required < 1:
-            raise ValueError("reset_frames_required must be >= 1")
+        for name in ("stable_frames_required", "reset_frames_required"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
 
     def reset(self) -> None:
         self._candidate_label = None
