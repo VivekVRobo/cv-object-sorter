@@ -58,6 +58,14 @@ def test_dataset_manifest_changes_when_image_identity_changes(tmp_path: Path):
     assert original != dataset_manifest_sha256(changed_rows)
 
 
+def test_dataset_manifest_distinguishes_delimiters_inside_fields():
+    image_hash = "0" * 64
+    path_contains_tab = LabeledPrediction("a\tb", "c", "c", 1, 10.0, image_hash)
+    label_contains_tab = LabeledPrediction("a", "b\tc", "b\tc", 1, 10.0, image_hash)
+
+    assert dataset_manifest_sha256([path_contains_tab]) != dataset_manifest_sha256([label_contains_tab])
+
+
 def test_dataset_manifest_is_stable_when_dataset_root_moves(tmp_path: Path):
     image = np.zeros((8, 8, 3), dtype=np.uint8)
     first_root = tmp_path / "first-root"
