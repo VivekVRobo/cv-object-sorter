@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import math
 
 import cv2
 import numpy as np
@@ -27,6 +28,9 @@ def mask_for_ranges(hsv_image, ranges: list[HSVRange]):
 
 
 def detect_colored_objects(frame, color_ranges: dict[str, list[HSVRange]], min_area: float = 900.0) -> list[Detection]:
+    if not math.isfinite(min_area) or min_area < 0:
+        raise ValueError("min_area must be a finite, non-negative number")
+
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     detections: list[Detection] = []
 
