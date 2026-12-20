@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 import hashlib
+import json
 from pathlib import Path
 from typing import Iterable
 
@@ -35,9 +36,13 @@ def sha256_file(path: Path) -> str:
 def dataset_manifest_sha256(rows: Iterable[LabeledPrediction]) -> str:
     digest = hashlib.sha256()
     for item in sorted(rows, key=lambda row: (row.source, row.expected, row.image_sha256)):
-        digest.update(
-            f"{item.source}\t{item.expected}\t{item.image_sha256}\n".encode("utf-8")
+        record = json.dumps(
+            [item.source, item.expected, item.image_sha256],
+            ensure_ascii=False,
+            separators=(",", ":"),
         )
+        digest.update(record.encode("utf-8"))
+        digest.update(b"\n")
     return digest.hexdigest()
 
 
