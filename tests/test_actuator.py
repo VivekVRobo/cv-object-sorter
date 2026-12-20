@@ -15,8 +15,14 @@ def test_unknown_label():
 
 
 def test_negative_cooldown_is_rejected():
-    with pytest.raises(ValueError, match="cooldown_s must be >= 0"):
+    with pytest.raises(ValueError, match="cooldown_s must be finite and >= 0"):
         SortActuator(cooldown_s=-0.1)
+
+
+@pytest.mark.parametrize("cooldown_s", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_cooldown_is_rejected(cooldown_s):
+    with pytest.raises(ValueError, match="cooldown_s must be finite and >= 0"):
+        SortActuator(cooldown_s=cooldown_s)
 
 
 def test_zero_cooldown_is_allowed():
