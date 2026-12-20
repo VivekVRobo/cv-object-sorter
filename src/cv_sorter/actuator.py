@@ -1,3 +1,4 @@
+import math
 import time
 from dataclasses import dataclass
 from typing import Optional
@@ -18,8 +19,8 @@ class SortActuator:
     _last_fire: float = -1e9
 
     def __post_init__(self) -> None:
-        if self.cooldown_s < 0:
-            raise ValueError("cooldown_s must be >= 0")
+        if not math.isfinite(self.cooldown_s) or self.cooldown_s < 0:
+            raise ValueError("cooldown_s must be finite and >= 0")
 
     def ready(self) -> bool:
         return time.monotonic() - self._last_fire >= self.cooldown_s
